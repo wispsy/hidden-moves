@@ -14,11 +14,11 @@ wheels = [
 [[package]]
 name = "function-sequence"
 version = "0.2.0"
-source = { git = "https://github.com/wispsy/function-sequence?rev=03101ebdd7b2cd91af07488c11fcc7d213b780f7#03101ebdd7b2cd91af07488c11fcc7d213b780f7" }
+source = { git = "https://github.com/wispsy/function-sequence?rev=b7a1509a121ecf4333906cc22022902191dc263f#b7a1509a121ecf4333906cc22022902191dc263f" }
 
 [[package]]
 name = "hidden-moves"
-version = "0.1.1"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "expose-interface" },
@@ -32,6 +32,6 @@ composition = [
 [package.metadata]
 requires-dist = [
     { name = "expose-interface", specifier = ">=0.1.0,<0.2.0" },
-    { name = "function-sequence", marker = "extra == 'composition'", git = "https://github.com/wispsy/function-sequence?rev=03101ebdd7b2cd91af07488c11fcc7d213b780f7" },
+    { name = "function-sequence", marker = "extra == 'composition'", git = "https://github.com/wispsy/function-sequence?rev=b7a1509a121ecf4333906cc22022902191dc263f" },
 ]
 provides-extras = ["composition"]

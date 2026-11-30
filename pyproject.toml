@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves"
-version = "0.1.1"
+version = "0.2.0"
 description = "Describe, discover, bind, and expose typed Python capabilities."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,4 +42,4 @@ build-backend = "uv_build"
 source-exclude = ["**/.DS_Store"]
 
 [tool.uv.sources]
-function-sequence = { git = "https://github.com/wispsy/function-sequence", rev = "03101ebdd7b2cd91af07488c11fcc7d213b780f7" }
+function-sequence = { git = "https://github.com/wispsy/function-sequence", rev = "b7a1509a121ecf4333906cc22022902191dc263f" }

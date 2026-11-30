@@ -17,3 +17,17 @@ result = bound.run({"text": " Hello WORLD "})
 The application creates and selects the catalog first. Resolution never discovers or activates providers, broadens the selected names, supplies a target or owns an event loop. Catalog callables and definitions are snapshots; configured target state remains application-owned. Change the explicit resolver version when behavior, defaults, credentials/resources or relevant configuration changes, then bind a fresh definition.
 
 Input/result schemas, typed model conversion, async flags and behavioral hints pass through the adapter. Function Sequence performs mapping/preflight and the shared lifecycle; Hidden Moves owns catalog validation and typed invocation. Descriptions contain contracts and annotations, with no target values or credentials.
+
+## Expose a bound composition
+
+```python
+from hidden_moves.adapters.function_sequence import learn_composite
+
+learn_composite(moves, bound, name="text.process", input_schema=input_contract,
+                output_schema=output_contract)
+selected = CapabilityCatalog(moves, ["text.process"])
+```
+
+Both contracts are explicit. Binding already fixes the selected underlying operations; registration does not acquire new authority or expose their names through the outer catalog. Calls allocate fresh execution state. A composite can become an operation in another pipeline through the same resolver. Native Function Sequence composites also work without Hidden Moves via `bound.as_operation(...)`.
+
+Nested composites initially form one parent recovery boundary. If an inner effect becomes uncertain, normal parent resume refuses to replay it; explicit retry can repeat earlier inner effects. A shared execution scope bounds descendant operation calls and nesting. Behavioral hints aggregate conservatively; idempotence is not inferred from individually idempotent children. Targets, credentials and literal arguments are omitted from composite metadata.

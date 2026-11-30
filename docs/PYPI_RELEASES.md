@@ -1,7 +1,7 @@
 # PyPI releases
 
 Each distribution has an independent PyPI trusted publisher using GitHub owner
-`wispsy`, repository `hidden_moves`, and workflow filename `release.yaml`.
+`wispsy`, repository `hidden-moves`, and workflow filename `release.yaml`.
 The environment must match the selected package exactly:
 
 | Distribution | Version | GitHub release tag | GitHub environment |
@@ -20,7 +20,7 @@ Prepare a focused PR and let the platform CI pass before its squash merge. A
 published GitHub release at the verified main commit starts `release.yaml`:
 
 ```sh
-gh release create v0.1.0-mcp --repo wispsy/hidden_moves \
+gh release create v0.1.0-mcp --repo wispsy/hidden-moves \
   --target VERIFIED_MAIN_COMMIT --title 'Hidden Moves MCP 0.1.0' \
   --notes-file RELEASE_NOTES.md
 ```
@@ -48,7 +48,7 @@ The GitHub Projects package uses these dedicated publisher fields:
 | --- | --- |
 | PyPI project name | `hidden-moves-github-projects` |
 | Owner | `wispsy` |
-| Repository | `hidden_moves` |
+| Repository | `hidden-moves` |
 | Workflow filename | `release.yaml` |
 | Environment | `pypi-github-projects` |
 
@@ -65,7 +65,7 @@ the Expose Interface CLI. GitHub Projects 0.1.1 selects current published
 Backpack Store 0.2.0. Workspace 0.1.0a2 is its first bounded local-context preview.
 Use tags `v0.1.1`, `v0.1.1-github-projects`, and `v0.1.0a2-workspace`, respectively.
 The existing per-package environment routing is retained. Workspace requires
-Trusted Publisher owner `wispsy`, repository `hidden_moves`, workflow
+Trusted Publisher owner `wispsy`, repository `hidden-moves`, workflow
 `release.yaml`, environment `pypi-workspace`. The workflow qualifies wheel and
 source files and retains their SHA256 receipt. No workspace data is published.
 

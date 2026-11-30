@@ -6,6 +6,7 @@ from contextlib import redirect_stdout
 from expose_interface import CommandError, Context, Interface, option
 
 from hidden_moves import MoveError, Moves, Registry, discover_providers, load_provider
+from hidden_moves.commands.workflows import workflow_commands
 from hidden_moves.commands.capabilities import (
 	move_commands,
 	plugin_commands,
@@ -35,11 +36,13 @@ def _setup(context: Context, plugins: tuple[str, ...] = ()) -> None:
 app = Interface("hidden-moves", description="Discover and use reusable Python capabilities.", setup=_setup)
 app.add_interface(move_commands)
 app.add_interface(plugin_commands)
+app.add_interface(workflow_commands)
 
 
 @app.program(name=None)
 @move_commands.program(name=None)
 @plugin_commands.program(name=None)
+@workflow_commands.program(name=None)
 def _missing_command(context: Context) -> None:
 	selected = app
 	for name in context.path:

@@ -36,7 +36,7 @@ class CliTests(unittest.TestCase):
 				self.assertEqual(result.returncode, 0, result.stderr)
 			discover.assert_not_called()
 		self.assertEqual(result.stdout, "")
-		self.assertEqual(set(app.children), {"plugins", "moves"})
+		self.assertEqual(set(app.children), {"plugins", "moves", "workflow"})
 		listing = self.invoke(["moves", "list", "--json"])
 		self.assertEqual(json.loads(listing.stdout), [])
 

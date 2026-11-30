@@ -31,3 +31,15 @@ selected = CapabilityCatalog(moves, ["text.process"])
 Both contracts are explicit. Binding already fixes the selected underlying operations; registration does not acquire new authority or expose their names through the outer catalog. Calls allocate fresh execution state. A composite can become an operation in another pipeline through the same resolver. Native Function Sequence composites also work without Hidden Moves via `bound.as_operation(...)`.
 
 Nested composites initially form one parent recovery boundary. If an inner effect becomes uncertain, normal parent resume refuses to replay it; explicit retry can repeat earlier inner effects. A shared execution scope bounds descendant operation calls and nesting. Behavioral hints aggregate conservatively; idempotence is not inferred from individually idempotent children. Targets, credentials and literal arguments are omitted from composite metadata.
+
+## Selected-provider workflow commands
+
+Use the existing root provider option and explicitly select every exposed operation:
+
+```sh
+hm workflow inspect workflow.json
+hm --plugin example-text workflow run workflow.json --inputs inputs.json --select example.text.repeat --resolver-version text-v1
+hm --plugin example-text workflow resume workflow.json --inputs inputs.json --select example.text.repeat --resolver-version text-v1 --checkpoint progress.json
+```
+
+`workflow list` reports only selected operation contracts. A new run can add `--checkpoint progress.json --pace function`; resume keeps the same document, inputs, selection and resolver version. Call errors end with a schema-1 JSON stderr record; outcomes are bounded UTF-8 JSON stdout. Root command usage/provider errors retain the ordinary CLI contract. Inspection needs no provider activation. `workflow terminal` additionally needs `function-sequence[terminal]` on Python 3.14+ and a supported terminal.

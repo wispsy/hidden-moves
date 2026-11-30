@@ -21,6 +21,9 @@ dependencies = [
     "expose-interface>=0.1.0,<0.2.0",
 ]
 
+[project.optional-dependencies]
+composition = ["function-sequence>=0.2.0,<0.3.0"]
+
 [project.scripts]
 hidden-moves = "hidden_moves.cli:main"
 hm = "hidden_moves.cli:main"
@@ -37,3 +40,6 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 source-exclude = ["**/.DS_Store"]
+
+[tool.uv.sources]
+function-sequence = { git = "https://github.com/wispsy/function-sequence", rev = "6489dbb9df26b3915fabdeb98021886b144784e1" }

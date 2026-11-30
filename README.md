@@ -75,6 +75,8 @@ The catalog validates structured arguments before execution and serializes
 supported finite JSON results. Non-recursive dataclasses and TypedDicts retain
 typed Python behavior through supported model conversion.
 
+The optional [composition integration](docs/COMPOSITION.md) resolves selected catalogs for Function Sequence without adding a composition dependency to ordinary registry use.
+
 ## Per-object binding
 
 Reusable [MoveSet groups](docs/MOVE_SETS.md) collect namespaced definitions and

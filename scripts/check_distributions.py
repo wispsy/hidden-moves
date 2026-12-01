@@ -59,14 +59,14 @@ def check_wheels(directory: Path) -> None:
 			requirements = metadata.get_all("Requires-Dist", [])
 			if name in {"hidden-moves-mcp", "hidden-moves-openai"} and not any(
 				requirement.replace(" ", "").startswith("hidden-moves")
-				and ">=0.1" in requirement and "<0.2" in requirement
+				and ">=0.2.0" in requirement and "<0.3.0" in requirement
 				for requirement in requirements
 			):
 				raise ValueError(f"Missing tested core minor range for {name}.")
 			if name in {"hidden-moves-github-projects", "hidden-moves-workspace"} and any(";" not in requirement for requirement in requirements):
 				raise ValueError("Ordinary domain clients must have no mandatory dependencies.")
 			if name == "hidden-moves":
-				if {requirement.replace(" ", "") for requirement in requirements} != {"expose-interface>=0.1.0,<0.2.0"}:
+				if {requirement.replace(" ", "") for requirement in requirements if ";" not in requirement} != {"expose-interface>=0.1.0,<0.2.0"}:
 					raise ValueError("Core must depend only on the tested expose-interface minor range.")
 				allowed = {"core", "adapters", "commands", "__init__.py", "__main__.py", "cli.py"}
 				for item in names:

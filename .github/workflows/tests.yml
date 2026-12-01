@@ -48,6 +48,10 @@ jobs:
           python scripts/check_distributions.py dist
           python -c "import pathlib, subprocess, sys; wheels = sorted(str(p) for p in pathlib.Path('dist').glob('*.whl')); subprocess.run([sys.executable, '-m', 'pip', 'install', *wheels], check=True)"
           python scripts/check_distributions.py dist --installed
+      - name: Install the selected composition foundation
+        run: python -m pip install "function-sequence==0.2.0"
+      - name: Check selected composition integration
+        run: python -m unittest discover -s composition_tests -v
       - name: Run core behavior tests
         run: python -m unittest discover -s tests -v
       - name: Check installed provider integration

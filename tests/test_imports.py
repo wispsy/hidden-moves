@@ -35,6 +35,7 @@ class ImportTests(unittest.TestCase):
 				assert "click" not in sys.modules, "core imported Click"
 				assert "expose_interface" not in sys.modules, "core imported the CLI framework"
 				assert "mcp" not in sys.modules, "core imported an optional adapter SDK"
+				assert "function_sequence" not in sys.modules, "core imported optional composition"
 				for module in (
 					"hidden_moves.adapters",
 					"hidden_moves.cli",
@@ -42,6 +43,7 @@ class ImportTests(unittest.TestCase):
 				):
 					importlib.import_module(module)
 				assert "click" not in sys.modules, "CLI imported Click"
+				assert "function_sequence" not in sys.modules, "CLI eagerly imported optional composition"
 		""")
 		with tempfile.TemporaryDirectory() as temporary:
 			result = subprocess.run(

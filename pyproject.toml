@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves"
-version = "0.1.1"
+version = "0.2.0"
 description = "Describe, discover, bind, and expose typed Python capabilities."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,6 +20,9 @@ classifiers = [
 dependencies = [
     "expose-interface>=0.1.0,<0.2.0",
 ]
+
+[project.optional-dependencies]
+composition = ["function-sequence>=0.2.0,<0.3.0"]
 
 [project.scripts]
 hidden-moves = "hidden_moves.cli:main"

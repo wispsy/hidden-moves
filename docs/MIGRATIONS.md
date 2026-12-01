@@ -37,3 +37,10 @@ installed text example advertises `example.text.repeat` and target-bound
 `example.text.prefix`. The latter can be inspected without a target; an application
 host supplies a string target before selecting it for invocation. No automatic
 credential or target injection was added.
+
+
+## Composition consolidation in 0.2.0
+
+Function Sequence owns native sequences, pipelines, passive workflows and durable execution. Use `hidden_moves.adapters.function_sequence.CapabilityResolver` for an explicitly selected catalog, and `learn_composite`/`as_move` for explicitly bound composite exposure. `hm workflow` hosts the shared workflow API using the existing root `--plugin` selection. Hidden Moves MoveSet remains a reusable capability group.
+
+No moveset, scriptty or func_seq import compatibility is provided. Their useful implementation, behavior tests and examples move into the canonical foundations; the old public repositories/projects are retired after verified Hypnosis adoption. Other consumers adopt the new line separately. See [composition](COMPOSITION.md).

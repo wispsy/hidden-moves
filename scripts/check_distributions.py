@@ -59,7 +59,7 @@ def check_wheels(directory: Path) -> None:
 			requirements = metadata.get_all("Requires-Dist", [])
 			if name in {"hidden-moves-mcp", "hidden-moves-openai"} and not any(
 				requirement.replace(" ", "").startswith("hidden-moves")
-				and ">=0.1" in requirement and "<0.2" in requirement
+				and ">=0.2.0" in requirement and "<0.3.0" in requirement
 				for requirement in requirements
 			):
 				raise ValueError(f"Missing tested core minor range for {name}.")

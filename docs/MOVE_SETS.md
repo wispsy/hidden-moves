@@ -38,5 +38,5 @@ are a snapshot: later learning or replacement in the group does not alter an
 existing registry or catalog. Reinstall and construct a new catalog explicitly
 when the application wants the updated selection.
 
-This class groups capabilities. The separately planned `moveset.Pipeline` will
-compose their inputs and outputs; it is not part of Hidden Moves.
+This class groups capabilities. `function_sequence.Pipeline` composes inputs and outputs through an explicit
+resolver. Its [optional capability integration](COMPOSITION.md) remains separate from grouping.

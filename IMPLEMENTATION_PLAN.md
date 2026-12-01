@@ -23,7 +23,7 @@ not depend on hosted identity.
 
 Each row is one focused branch/PR. Build dependent work on the preceding branch,
 start CI as each PR becomes ready, then squash merge in dependency order.
-The [Hidden Moves Project](https://github.com/orgs/wispsy/projects/2) and
+The [Hidden Moves Project](https://github.com/orgs/wispsy/projects/19) and
 linked issues own current task status.
 
 | Task | Scope | Acceptance |

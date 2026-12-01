@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves-openai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Export selected Python capabilities as OpenAI Responses function tools."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,7 +17,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-dependencies = ["hidden-moves>=0.1,<0.2"]
+dependencies = ["hidden-moves>=0.2.0,<0.3.0"]
 
 [project.urls]
 Homepage = "https://github.com/wispsy/hidden-moves"

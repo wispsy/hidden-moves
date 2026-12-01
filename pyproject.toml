@@ -40,6 +40,3 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 source-exclude = ["**/.DS_Store"]
-
-[tool.uv.sources]
-function-sequence = { git = "https://github.com/wispsy/function-sequence", rev = "b7a1509a121ecf4333906cc22022902191dc263f" }

@@ -43,6 +43,7 @@ class ImportTests(unittest.TestCase):
 				):
 					importlib.import_module(module)
 				assert "click" not in sys.modules, "CLI imported Click"
+				assert "function_sequence" not in sys.modules, "CLI eagerly imported optional composition"
 		""")
 		with tempfile.TemporaryDirectory() as temporary:
 			result = subprocess.run(

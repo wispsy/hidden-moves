@@ -46,3 +46,13 @@ class ResolverTests(unittest.TestCase):
         bound = Pipeline('async', version='1', steps=(Step('a', 'upper', {'text': 'hello'}),), outputs={'text': Ref('a')}).bind(resolver, resolver_version='v1')
         with self.assertRaises(DefinitionError): bound.run({})
         self.assertEqual(asyncio.run(bound.arun({})).outputs, {'text': 'HELLO'})
+
+    def test_unicode_and_long_qualified_capabilities_keep_their_identity(self):
+        def echo(text: str) -> str: return text.lower()
+        for namespace,name in (("区域","正規化"),("a"*100,"b"*100)):
+            moves=Moves();moves.learn(echo,name=name,namespace=namespace)
+            qualified=namespace+"."+name
+            resolver=CapabilityResolver(CapabilityCatalog(moves,[qualified]),version="v1")
+            pipeline=Pipeline("qualified",version="1",steps=(Step("a",qualified,{"text":"HELLO"}),),outputs={"text":Ref("a")})
+            self.assertEqual(pipeline.bind(resolver,resolver_version="v1").run({}).outputs,{"text":"hello"})
+            self.assertEqual(resolver.resolve(qualified).name,qualified)

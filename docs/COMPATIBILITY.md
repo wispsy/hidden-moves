@@ -12,15 +12,15 @@ the selected catalog, and each adapter's documented exports. Internal helpers ar
 not compatibility promises. Providers construct definitions explicitly; activation
 and target configuration remain application choices.
 
-Adapters declare the tested `hidden-moves>=0.1,<0.2` range. A new core minor needs
+Adapters declare the tested `hidden-moves>=0.2.0,<0.3.0` range. A new core minor needs
 deliberate adapter testing and a corresponding compatibility-range change. Adapter
 release numbers need not remain identical to core release numbers.
 
 ## Neutral definition data
 
-`MoveDefinition.to_dict()` and `Moves.explain()` produce the documented 0.1 neutral
+`MoveDefinition.to_dict()` and `Moves.explain()` produce the documented neutral
 definition view. Existing field meanings and schema conversion remain compatible
-within 0.1 patch releases. A breaking serialized-shape change requires a minor
+within the selected minor line. A breaking serialized-shape change requires a minor
 release and migration notes; consumers must accept additive optional fields.
 
 The view has no embedded durable format version. Applications persisting it must
@@ -40,3 +40,5 @@ Package upload and public service deployment are separate publication decisions.
 One successful consumer does not remove the experimental label. Stabilization
 requires Projects and Backpack consumer evidence, public/provider boundary tests,
 supported-platform checks, and a deliberate compatibility commitment.
+
+The optional composition profile uses Function Sequence 0.2.x on Python 3.11+. The Carets workflow frontend additionally requires Function Sequence's terminal profile on Python 3.14+. Core imports and ordinary domain clients do not acquire that optional runtime.

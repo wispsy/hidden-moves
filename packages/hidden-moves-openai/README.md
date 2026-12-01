@@ -6,11 +6,11 @@ It uses the standard library and the core package; an API SDK is optional in the
 application that consumes it.
 
 ```sh
-python -m pip install hidden-moves-openai==0.1.0
+python -m pip install hidden-moves-openai==0.2.0
 ```
 
-The experimental 0.1.x adapter depends on `hidden-moves>=0.1,<0.2` and Python
-3.11 or newer. Published GitHub releases use `v0.1.0-openai` for this package in
+The experimental 0.2.x adapter depends on `hidden-moves>=0.2.0,<0.3.0` and Python
+3.11 or newer. Published GitHub releases use `v0.2.0-openai` for this package in
 the shared repository. `.github/workflows/release.yaml` checks installed-wheel
 offline export and dispatch, then publishes in environment `pypi-openai`.
 

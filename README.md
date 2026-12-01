@@ -20,16 +20,16 @@ modules use the standard library. See the [CLI migration notes](docs/MIGRATIONS.
 for the change from the initial release.
 
 ```sh
-python -m pip install hidden-moves==0.1.0
+python -m pip install hidden-moves==0.2.0
 hidden-moves --help
 hidden-moves plugins list
 hidden-moves moves list --json
 ```
 
-The initial `0.1.0` release is experimental. The core package is published
-independently; the MCP, function-tool, and GitHub Projects adapters remain
-source installations until their separate package releases. See the
-[release notes](docs/release-0.1.0.md) for the release and verification contract.
+The 0.2.0 line adds optional Function Sequence resolution, contracted composite
+capabilities and selected-provider workflow commands. Core, MCP, function-tool,
+Projects and workspace distributions retain independent release routes. See the
+[release process](docs/PYPI_RELEASES.md) and [composition guide](docs/COMPOSITION.md).
 
 For development and the source-only example below, run `uv sync --locked`
 from a checkout.

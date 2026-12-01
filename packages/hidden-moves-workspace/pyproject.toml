@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves-workspace"
-version = "0.1.0a2"
+version = "0.2.0"
 description = "Bounded typed context over explicitly selected local text files."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,8 +20,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-moves = ["hidden-moves>=0.1.1,<0.2"]
-host = ["hidden-moves-mcp>=0.1,<0.2"]
+moves = ["hidden-moves>=0.2.0,<0.3.0"]
+host = ["hidden-moves-mcp>=0.2.0,<0.3.0"]
 
 [project.entry-points."hidden_moves.moves"]
 workspace = "hidden_moves_workspace.integration:provide_moves"

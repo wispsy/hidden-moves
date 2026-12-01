@@ -41,3 +41,12 @@ Hidden Moves release tags and files retain their original identity.
 [Wispsy Releases](https://github.com/orgs/wispsy/projects/31) tracks index publication
 and downstream adoption separately from source readiness. Backpack Store retains
 its own independent release process and dependency contract.
+
+## Recover an unpublished immutable tag
+
+If qualification fails before upload, fix and review the workflow on main. Use
+`release.yaml`'s manual `release_tag` input to qualify the existing published stable
+GitHub release. The workflow checks out that original tag, verifies ancestry and
+package identity, and uses the same package environment. Do not move the tag or
+replace an uploaded file. MCP and function-tool source installs run their actual
+suites with an explicitly installed example provider.

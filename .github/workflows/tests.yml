@@ -43,19 +43,10 @@ jobs:
           uv build ./packages/hidden-moves-openai --out-dir dist
           uv build ./packages/hidden-moves-github-projects --out-dir dist
           uv build ./packages/hidden-moves-workspace --out-dir dist
-      # Pin the independently tested source until Expose MCP is available on PyPI.
-      - uses: actions/checkout@v4
-        with:
-          repository: wispsy/expose-mcp
-          ref: 7d2ebf01c72e6580b0e91f148b452cb67f832ab4
-          path: expose-mcp-source
-          persist-credentials: false
-      - name: Build the qualified Expose MCP dependency
-        run: uv build --wheel expose-mcp-source --out-dir expose-mcp-dist
       - name: Inspect and install actual wheels
         run: |
           python scripts/check_distributions.py dist
-          python -c "import pathlib, subprocess, sys; wheels = sorted(str(p) for root in ('dist', 'expose-mcp-dist') for p in pathlib.Path(root).glob('*.whl')); subprocess.run([sys.executable, '-m', 'pip', 'install', *wheels], check=True)"
+          python -c "import pathlib, subprocess, sys; wheels = sorted(str(p) for p in pathlib.Path('dist').glob('*.whl')); subprocess.run([sys.executable, '-m', 'pip', 'install', *wheels], check=True)"
           python scripts/check_distributions.py dist --installed
       - name: Verify runtime imports without the reference SDK
         run: python -I -c "from importlib.util import find_spec; import hidden_moves_mcp; assert find_spec('mcp') is None"

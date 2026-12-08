@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Expose selected Python capabilities through the Model Context Protocol."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -19,8 +19,11 @@ classifiers = [
 ]
 dependencies = [
     "hidden-moves>=0.2.0,<0.3.0",
-    "mcp>=2.3.0,<3",
+    "expose-mcp>=0.1.0,<0.2.0",
 ]
+
+[project.optional-dependencies]
+http = ["uvicorn>=0.55.0,<0.56.0"]
 
 [project.scripts]
 hidden-moves-mcp = "hidden_moves_mcp.cli:main"

@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from mcp import Client
+from expose_mcp import Client
 
 from hidden_moves import Moves, discover_providers, load_provider
 from hidden_moves.adapters import CapabilityCatalog
@@ -39,14 +39,14 @@ async def demonstrate() -> dict:
 	)
 	results["cli"] = json.loads(command.stdout)
 	async with asyncio.timeout(20):
-		async with Client(mcp_adapter.server(), read_timeout_seconds=10) as client:
+		async with Client.local(mcp_adapter.server()) as client:
 			listing = await client.list_tools()
-			if [tool.name for tool in listing.tools] != [CAPABILITY]:
+			if [tool["name"] for tool in listing["tools"]] != [CAPABILITY]:
 				raise RuntimeError("The MCP catalog exposed an unexpected tool selection.")
 			response = await client.call_tool(CAPABILITY, ARGUMENTS)
-			if response.is_error:
+			if response.get("isError", False):
 				raise RuntimeError("The local MCP call failed.")
-			results["mcp"] = response.structured_content["result"]
+			results["mcp"] = response["structuredContent"]["result"]
 			protocol_version = client.protocol_version
 	function_tool, = function_adapter.tools()
 	function_output = await function_adapter.call_output("local-call-1", function_tool["name"], json.dumps(ARGUMENTS))
@@ -56,7 +56,7 @@ async def demonstrate() -> dict:
 	return {
 		"definition": moves.describe(CAPABILITY).to_dict(),
 		"mcp_protocol_version": protocol_version,
-		"mcp_tool": listing.tools[0].model_dump(by_alias=True, exclude_none=True),
+		"mcp_tool": listing["tools"][0],
 		"function_tool": function_tool,
 		"function_output": function_output,
 		"results": results,

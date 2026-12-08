@@ -13,6 +13,7 @@ from hidden_moves_github_projects.write_integration import WRITE_CAPABILITIES
 from hidden_moves_github_projects.writes import ProjectsWriter
 from hidden_moves_mcp import MCPAdapter
 from hidden_moves_openai import FunctionToolAdapter
+from expose_mcp import Client as LocalClient, RPCError
 from mcp import Client, MCPError, StdioServerParameters
 
 from hidden_moves import Moves, UnknownMoveError, discover_providers, load_provider
@@ -66,10 +67,10 @@ class WriteConsumerTests(unittest.IsolatedAsyncioTestCase):
             "option_name": "Reviewed",
             "expected_option_id": None,
         }
-        async with Client(MCPAdapter(catalog).server()) as client:
+        async with LocalClient.local(MCPAdapter(catalog).server()) as client:
             result = await client.call_tool(WRITE_CAPABILITIES[1], arguments)
-            self.assertFalse(result.is_error)
-            receipt = result.structured_content["result"]
+            self.assertFalse(result.get("isError", False))
+            receipt = result["structuredContent"]["result"]
             self.assertFalse(receipt["verified"])
             self.assertTrue(receipt["acknowledged"])
             self.assertEqual(receipt["diagnostic"], "ProtocolError")
@@ -132,15 +133,15 @@ class WriteConsumerTests(unittest.IsolatedAsyncioTestCase):
             "private-marker",
             json.dumps(catalog.describe(WRITE_CAPABILITIES[0]).to_dict()),
         )
-        async with Client(MCPAdapter(catalog).server()) as client:
+        async with LocalClient.local(MCPAdapter(catalog).server()) as client:
             listing = await client.list_tools()
             self.assertEqual(
-                [tool.name for tool in listing.tools], [WRITE_CAPABILITIES[0]]
+                [tool["name"] for tool in listing["tools"]], [WRITE_CAPABILITIES[0]]
             )
             result = await client.call_tool(WRITE_CAPABILITIES[0], arguments)
-            self.assertFalse(result.is_error)
-            self.assertEqual(result.structured_content, {"result": expected})
-            with self.assertRaises(MCPError):
+            self.assertFalse(result.get("isError", False))
+            self.assertEqual(result["structuredContent"], {"result": expected})
+            with self.assertRaises(RPCError):
                 await client.call_tool(WRITE_CAPABILITIES[1], {})
         adapter = FunctionToolAdapter(catalog)
         (tool,) = adapter.tools()

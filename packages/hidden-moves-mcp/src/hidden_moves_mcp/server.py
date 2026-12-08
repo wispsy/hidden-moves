@@ -1,150 +1,139 @@
-"""MCP tools consume the neutral catalog without changing its definitions."""
+"""MCP tools backed by the neutral Hidden Moves catalog."""
 
 from __future__ import annotations
 
+import asyncio
 import inspect
-import json
-import re
 from collections.abc import Mapping
-from contextlib import nullcontext
+from dataclasses import replace
+from functools import partial
 from math import isfinite
+from threading import BoundedSemaphore
 
-import anyio
-from mcp import MCPError
-from mcp.server import Server, ServerRequestContext
-from mcp.server.stdio import stdio_server
-from mcp.types import (
-	INVALID_PARAMS,
-	CallToolRequestParams,
-	CallToolResult,
-	ListToolsResult,
-	PaginatedRequestParams,
-	TextContent,
-	Tool,
-	ToolAnnotations,
-)
+from expose_mcp import RequestContext, Server, Tool, ToolResult, serve_stdio
+from expose_mcp.rpc import JSONObject
 
-from hidden_moves.adapters import (
-	CapabilityArgumentError,
-	CapabilityCatalog,
-	CapabilityResultError,
-)
+from hidden_moves.adapters import CapabilityArgumentError, CapabilityCatalog, CapabilityResultError
 
-_TOOL_NAME = re.compile(r"[A-Za-z0-9_.-]{1,128}\Z")
+__all__ = ["MCPAdapter", "serve_stdio"]
+
 _HINT_NAMES = {
-	"read_only": "read_only_hint",
-	"destructive": "destructive_hint",
-	"idempotent": "idempotent_hint",
-	"external": "open_world_hint",
+    "read_only": "readOnlyHint",
+    "destructive": "destructiveHint",
+    "idempotent": "idempotentHint",
+    "external": "openWorldHint",
 }
 
 
 class MCPAdapter:
-	"""Export and dispatch exactly the catalog's selected capabilities."""
+    """Export and dispatch exactly the catalog's selected capabilities."""
 
-	def __init__(
-		self,
-		catalog: CapabilityCatalog,
-		*,
-		tool_names: Mapping[str, str] | None = None,
-		offload_sync: bool = False,
-		call_timeout: float | None = None,
-	) -> None:
-		if not isinstance(offload_sync, bool):
-			raise ValueError("offload_sync must be a boolean.")
-		if call_timeout is not None and (
-			isinstance(call_timeout, bool) or not isinstance(call_timeout, (int, float))
-			or not isfinite(call_timeout) or not 0 < call_timeout <= 120
-		):
-			raise ValueError("call_timeout must be finite and between 0 and 120 seconds.")
-		self._offload_sync = offload_sync
-		self._call_timeout = call_timeout
-		self.catalog = catalog
-		aliases = dict(tool_names or {})
-		selected = {definition.name for definition in catalog.definitions()}
-		if set(aliases) - selected:
-			raise ValueError("Tool aliases must reference selected capabilities.")
-		self._names = {}
-		for definition in catalog.definitions():
-			name = aliases.get(definition.name, definition.name)
-			if not isinstance(name, str) or not _TOOL_NAME.fullmatch(name):
-				raise ValueError("MCP tool names require 1-128 ASCII letters, digits, underscores, hyphens, or dots; supply an alias.")
-			if name in self._names:
-				raise ValueError(f"MCP tool name collision: {name!r}.")
-			self._names[name] = definition.name
+    def __init__(
+        self,
+        catalog: CapabilityCatalog,
+        *,
+        tool_names: Mapping[str, str] | None = None,
+        offload_sync: bool = False,
+        call_timeout: float | None = None,
+        max_sync_workers: int = 16,
+    ) -> None:
+        if not isinstance(offload_sync, bool):
+            raise ValueError("offload_sync must be a boolean.")
+        if call_timeout is not None and (
+            type(call_timeout) not in (int, float)
+            or not isfinite(call_timeout) or not 0 < call_timeout <= 120
+        ):
+            raise ValueError("call_timeout must be finite and between 0 and 120 seconds.")
+        if type(max_sync_workers) is not int or not 1 <= max_sync_workers <= 64:
+            raise ValueError("max_sync_workers must be between 1 and 64.")
+        self._offload_sync = offload_sync
+        self._call_timeout = call_timeout
+        self._slots = BoundedSemaphore(max_sync_workers)
+        self.catalog = catalog
+        aliases = dict(tool_names or {})
+        selected = {definition.name for definition in catalog.definitions()}
+        if set(aliases) - selected:
+            raise ValueError("Tool aliases must reference selected capabilities.")
+        self._tools: dict[str, Tool] = {}
+        for definition in catalog.definitions():
+            name = aliases.get(definition.name, definition.name)
+            if not isinstance(name, str):
+                raise ValueError("MCP tool aliases must be strings.")
+            data = definition.to_dict()
+            hints = {
+                _HINT_NAMES[key]: value for key, value in definition.annotations.to_dict().items()
+                if value is not None
+            }
+            tool = Tool(
+                name=name,
+                handler=partial(self._call_tool, definition.name, name),
+                description=definition.description,
+                input_schema=data["input_schema"],
+                output_schema={
+                    "type": "object",
+                    "properties": {"result": data["output_schema"] or {}},
+                    "required": ["result"],
+                    "additionalProperties": False,
+                },
+                annotations=hints or None,
+            )
+            if tool.name in self._tools:
+                raise ValueError(f"MCP tool name collision: {tool.name!r}.")
+            self._tools[tool.name] = tool
 
-	def tools(self) -> list[Tool]:
-		tools = []
-		for name, qualified_name in self._names.items():
-			definition = self.catalog.describe(qualified_name)
-			data = definition.to_dict()
-			hints = {
-				_HINT_NAMES[key]: value for key, value in definition.annotations.to_dict().items()
-				if value is not None
-			}
-			tools.append(Tool(
-				name=name,
-				description=definition.description,
-				input_schema=data["input_schema"],
-				output_schema={
-					"type": "object",
-					"properties": {"result": data["output_schema"] or {}},
-					"required": ["result"],
-					"additionalProperties": False,
-				},
-				annotations=ToolAnnotations(**hints) if hints else None,
-			))
-		return tools
+    def tools(self) -> list[Tool]:
+        return [replace(tool) for tool in self._tools.values()]
 
-	async def _list_tools(
-		self,
-		_context: ServerRequestContext,
-		params: PaginatedRequestParams | None,
-	) -> ListToolsResult:
-		if params is not None and params.cursor:
-			raise MCPError(code=INVALID_PARAMS, message="This catalog has no pagination cursors.")
-		return ListToolsResult(tools=self.tools())
+    async def _invoke_sync(self, name: str, arguments: JSONObject) -> object:
+        if not self._slots.acquire(blocking=False):
+            raise RuntimeError("Synchronous tool capacity exceeded.")
 
-	async def _call_tool(
-		self,
-		_context: ServerRequestContext,
-		params: CallToolRequestParams,
-	) -> CallToolResult:
-		try:
-			qualified_name = self._names[params.name]
-		except KeyError as error:
-			raise MCPError(code=INVALID_PARAMS, message="Unknown or unexposed tool.") from error
-		try:
-			budget = anyio.fail_after(self._call_timeout) if self._call_timeout is not None else nullcontext()
-			with budget:
-				arguments = params.arguments if params.arguments is not None else {}
-				if self._offload_sync and not self.catalog.describe(qualified_name).is_async:
-					result = await anyio.to_thread.run_sync(
-						lambda: self.catalog.invoke(qualified_name, arguments), abandon_on_cancel=True,
-					)
-				else:
-					result = self.catalog.invoke(qualified_name, arguments)
-				if inspect.isawaitable(result):
-					result = await result
-				value = self.catalog.serialize_result(qualified_name, result)
-		except (CapabilityArgumentError, CapabilityResultError) as error:
-			return CallToolResult(is_error=True, content=[TextContent(type="text", text=str(error))])
-		except Exception as error:
-			# Capability errors may contain private client state; report the failure type.
-			return CallToolResult(is_error=True, content=[TextContent(
-				type="text", text=f"Capability {params.name!r} failed ({type(error).__name__}).",
-			)])
-		structured = {"result": value}
-		return CallToolResult(
-			content=[TextContent(type="text", text=json.dumps(structured, ensure_ascii=False, allow_nan=False))],
-			structured_content=structured,
-		)
+        def invoke() -> object:
+            try:
+                return self.catalog.invoke(name, arguments)
+            finally:
+                self._slots.release()
 
-	def server(self, name: str = "hidden-moves", *, version: str = "0.1.0") -> Server:
-		return Server(name, version=version, on_list_tools=self._list_tools, on_call_tool=self._call_tool)
+        try:
+            worker = asyncio.get_running_loop().run_in_executor(None, invoke)
+        except BaseException:
+            self._slots.release()
+            raise
 
+        def discard_outcome(done: asyncio.Future[object]) -> None:
+            if not done.cancelled() and done.exception() is None:
+                result = done.result()
+                if inspect.iscoroutine(result):
+                    result.close()
 
-async def serve_stdio(server: Server) -> None:
-	"""Serve until the host closes stdin; the SDK owns the protocol connection."""
-	async with stdio_server() as (read_stream, write_stream):
-		await server.run(read_stream, write_stream, server.create_initialization_options())
+        try:
+            # A timed-out caller leaves its worker slot leased until the function returns.
+            return await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            if worker.done():
+                discard_outcome(worker)
+            else:
+                worker.add_done_callback(discard_outcome)
+            raise
+
+    async def _call_tool(
+        self, qualified_name: str, name: str, _context: RequestContext, arguments: JSONObject,
+    ) -> ToolResult:
+        try:
+            async with asyncio.timeout(self._call_timeout):
+                if self._offload_sync and not self.catalog.describe(qualified_name).is_async:
+                    result = await self._invoke_sync(qualified_name, arguments)
+                else:
+                    result = self.catalog.invoke(qualified_name, arguments)
+                if inspect.isawaitable(result):
+                    result = await result
+                value = self.catalog.serialize_result(qualified_name, result)
+                return ToolResult.structured({"result": value})
+        except (CapabilityArgumentError, CapabilityResultError) as error:
+            return ToolResult.failure(str(error))
+        except Exception as error:
+            # Capability errors may include private client state.
+            return ToolResult.failure(f"Capability {name!r} failed ({type(error).__name__}).")
+
+    def server(self, name: str = "hidden-moves", *, version: str = "0.1.0") -> Server:
+        return Server(name, version=version, tools=self.tools())

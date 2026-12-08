@@ -6,7 +6,7 @@ Each distribution has its own Trusted Publisher under owner `wispsy`, repository
 | Distribution | Version | Release tag | Environment |
 | --- | --- | --- | --- |
 | hidden-moves | 0.2.0 | v0.2.0 | pypi |
-| hidden-moves-mcp | 0.2.0 | v0.2.0-mcp | pypi-mcp |
+| hidden-moves-mcp | 0.2.1 | v0.2.1-mcp | pypi-mcp |
 | hidden-moves-openai | 0.2.0 | v0.2.0-openai | pypi-openai |
 | hidden-moves-github-projects | 0.2.0 | v0.2.0-github-projects | pypi-github-projects |
 | hidden-moves-workspace | 0.2.0 | v0.2.0-workspace | pypi-workspace |
@@ -16,7 +16,8 @@ Each distribution has its own Trusted Publisher under owner `wispsy`, repository
 Verify Function Sequence 0.2.0 on the index first. Publish the capability core,
 then MCP and function-tool adapters, then Projects and workspace. Hypnosis adopts
 the verified core/workspace and Function Sequence releases before old composition
-repositories and PyPI projects are removed. Do not upload the source-only example
+repositories and PyPI projects are removed. Verify Expose MCP 0.1.0 on
+PyPI before publishing the migrated Hidden Moves MCP adapter. Do not upload the source-only example
 provider or create forwarding/reservation distributions.
 
 ## Candidate and artifact identity

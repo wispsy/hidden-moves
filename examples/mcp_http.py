@@ -4,9 +4,9 @@ import asyncio
 import os
 from hmac import compare_digest
 
+from expose_mcp.http import HTTPRequest
 from hidden_moves_example_text import repeat_text
 from hidden_moves_mcp import create_http_app, serve_http
-from starlette.requests import Request
 
 from hidden_moves import Moves
 from hidden_moves.adapters import CapabilityCatalog
@@ -19,7 +19,7 @@ def main() -> None:
             "Configure a printable ASCII local HTTP token of 32-512 characters."
         )
 
-    async def authorize(request: Request) -> bool:
+    async def authorize(request: HTTPRequest) -> bool:
         supplied = request.headers.get("authorization", "")
         return compare_digest(supplied.encode(), f"Bearer {token}".encode())
 

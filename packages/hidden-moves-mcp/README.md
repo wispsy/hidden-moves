@@ -1,34 +1,41 @@
 # Hidden Moves MCP adapter
 
-An optional adapter around explicitly selected capability catalogs. The MCP SDK
-dependency belongs to this distribution; the core registry remains independent.
+Expose explicitly selected Hidden Moves capabilities through
+[Expose MCP](https://github.com/wispsy/expose-mcp). The adapter uses the shared
+catalog for validation and serialization and Expose MCP for protocol and transport.
 
 ```sh
-python -m pip install hidden-moves-mcp==0.2.0
+python -m pip install hidden-moves-mcp==0.2.1
 hidden-moves-mcp --help
 ```
 
 The experimental 0.2.x adapter depends on `hidden-moves>=0.2.0,<0.3.0` and Python
-3.11 or newer. Published GitHub releases use `v0.2.0-mcp` for this package in the
+3.11 or newer. Published GitHub releases use `v0.2.1-mcp` for this package in the
 shared repository. `.github/workflows/release.yaml` builds only its distribution,
 checks installed-wheel transports, and publishes in environment `pypi-mcp`.
 
 ## Local installation
 
-From the repository root:
+From the repository root, with a qualified Expose MCP wheel or index release
+available. Pass the path to the Expose MCP wheel to the install command when
+testing a source candidate before its index publication.
 
 ```sh
 uv venv /tmp/hidden-moves-mcp-env
 uv pip install --python /tmp/hidden-moves-mcp-env/bin/python \
-  . ./examples/text-plugin ./packages/hidden-moves-mcp
+  . ./examples/text-plugin './packages/hidden-moves-mcp[http]' 'mcp==2.3.0'
 /tmp/hidden-moves-mcp-env/bin/python -m unittest discover \
   -s packages/hidden-moves-mcp/tests -v
 ```
 
-The adapter uses the official Python SDK, `mcp>=2.3.0,<3`. The local proof was
-verified with SDK 2.3.0 and protocol `2026-07-28`; legacy clients can negotiate
-the SDK's supported `2025-11-25` handshake. See the official
-[protocol-version documentation](https://py.sdk.modelcontextprotocol.io/protocol-versions/).
+The reference Python SDK 2.3 is a test dependency used to verify clients over
+real stdio and loopback HTTP. The adapter's standard install depends on Hidden
+Moves and Expose MCP. The optional `http` extra installs Uvicorn for
+`serve_http()`. An existing ASGI server can run the app directly.
+
+The tested protocol revisions are 2025-11-25 and 2026-07-28. See the
+[Expose MCP compatibility matrix](https://github.com/wispsy/expose-mcp/blob/main/docs/compatibility.md)
+for individual transport and capability coverage.
 
 ## Configure a local stdio host
 
@@ -99,18 +106,15 @@ allowed request. Missing grants, rejected grants and authorizer exceptions retur
 401 before protocol dispatch. It chooses credentials, request identity and the
 selected catalog; no installed provider or account is activated implicitly.
 
-`serve_http` binds only `127.0.0.1`. The
-[SDK's ASGI app](https://py.sdk.modelcontextprotocol.io/run/asgi/) handles
-Streamable HTTP, initialization, protocol negotiation and lifespan cleanup at
-`/mcp`, with its default localhost Host/Origin protection. Responses are JSON and
-HTTP is stateless. The same adapter supplies schemas, annotations and
-`structuredContent: {"result": value}` over HTTP and stdio. Unselected names remain
-protocol errors. Mounting the returned app inside another application requires
-the host to run its lifespan, as described in the SDK guide.
+`serve_http` binds to `127.0.0.1`. The Expose MCP ASGI app handles stateless
+Streamable HTTP at `/mcp`, with JSON responses and loopback Host validation.
+The adapter rejects requests with an Origin header by default. The same adapter
+supplies schemas, annotations and `structuredContent: {"result": value}` over
+HTTP and stdio. Unknown or unselected names return protocol errors.
 
 Defaults are a 10-second call deadline, 30-second request deadline, 16 concurrent
 requests and a 1 MiB request body. Limits must be finite; excess concurrency returns
-503, an expired request returns 504, and the SDK rejects oversized bodies with 413.
+503, an expired request returns 504, and the transport rejects oversized bodies with 413.
 Timed-out tools return sanitized tool errors. Access logging is disabled by the
 local serving helper, and forwarded identity headers are not trusted.
 
@@ -130,7 +134,7 @@ and per-user catalog isolation require their separate authentication work.
 
 Installed-wheel tests run real loopback initialize/list/call clients in modern
 and legacy modes, compare Python/HTTP DTOs, check authorization and request limits,
-exercise cancellation and worker offloading, then shut down the SDK lifespan and
+exercise cancellation and worker offloading, then shut down the ASGI lifespan and
 listener. The existing real stdio subprocess checks still run in the same suite.
 
 ## Export contract
@@ -152,6 +156,6 @@ policy. Invalid arguments and invalid results are tool errors. Capability failur
 are tool errors reporting the exception type, without exposing arbitrary exception
 contents. Unknown/unexposed tool names are protocol errors. Cancellation propagates.
 
-The [low-level SDK server](https://py.sdk.modelcontextprotocol.io/advanced/low-level-server/)
-handles protocol discovery, legacy negotiation, wire types, and connection lifetime;
-the adapter owns its list/call handlers and uses the catalog for validation.
+Expose MCP handles protocol discovery, version negotiation, and connection
+lifetime. Hidden Moves owns provider loading, tool selection, argument validation,
+and serialization of catalog results.

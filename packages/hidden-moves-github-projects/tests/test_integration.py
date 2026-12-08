@@ -15,6 +15,7 @@ from hidden_moves_github_projects.host import build_catalog, resolve_gh_token
 from hidden_moves_github_projects.integration import READ_CAPABILITIES, provide_moves
 from hidden_moves_mcp import MCPAdapter
 from hidden_moves_openai import FunctionToolAdapter
+from expose_mcp import Client as LocalClient, RPCError
 from mcp import Client, MCPError, StdioServerParameters
 from replay import ReplayTransport
 
@@ -102,13 +103,13 @@ class ConsumerTests(unittest.IsolatedAsyncioTestCase):
 		catalog = build_catalog(client, [CAPABILITY])
 		expected = asdict(client.items(**ARGUMENTS))
 		self.assertEqual(catalog.serialize_result(CAPABILITY, catalog.invoke(CAPABILITY, ARGUMENTS)), expected)
-		async with Client(MCPAdapter(catalog).server()) as mcp:
+		async with LocalClient.local(MCPAdapter(catalog).server()) as mcp:
 			listing = await mcp.list_tools()
-			self.assertEqual([tool.name for tool in listing.tools], [CAPABILITY])
+			self.assertEqual([tool["name"] for tool in listing["tools"]], [CAPABILITY])
 			response = await mcp.call_tool(CAPABILITY, ARGUMENTS)
-			self.assertFalse(response.is_error)
-			self.assertEqual(response.structured_content, {"result": expected})
-			with self.assertRaises(MCPError):
+			self.assertFalse(response.get("isError", False))
+			self.assertEqual(response["structuredContent"], {"result": expected})
+			with self.assertRaises(RPCError):
 				await mcp.call_tool("github.projects.get", {})
 		functions = FunctionToolAdapter(catalog)
 		tool, = functions.tools()

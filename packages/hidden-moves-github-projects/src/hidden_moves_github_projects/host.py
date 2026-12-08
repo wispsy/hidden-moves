@@ -43,7 +43,7 @@ def build_catalog(client: ProjectsClient, names: Iterable[str]) -> CapabilityCat
 
 
 async def serve_client(client: ProjectsClient, names: Iterable[str]) -> None:
-	"""Serve the configured, selected catalog through the existing MCP SDK adapter."""
+	"""Serve the configured, selected catalog through the MCP adapter."""
 	from hidden_moves_mcp import MCPAdapter, serve_stdio
 
 	catalog = build_catalog(client, names)

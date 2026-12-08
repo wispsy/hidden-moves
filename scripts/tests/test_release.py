@@ -22,7 +22,7 @@ class ReleaseTests(unittest.TestCase):
     def test_each_package_has_an_exact_version_and_environment(self):
         for name, (directory, suffix, environment) in PACKAGES.items():
             with self.subTest(name=name):
-                version = "0.2.0"
+                version = "0.2.1" if name == "hidden-moves-mcp" else "0.2.0"
                 release = select_release("v" + version + suffix)
                 self.assertEqual(release["package"], name)
                 self.assertEqual(release["package_directory"], directory)
@@ -43,14 +43,14 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 select_release(tag)
 
-    def artifacts(self, directory, *, wheel_name="hidden-moves-mcp", source_version="0.2.0"):
-        stem = "hidden_moves_mcp-0.2.0"
+    def artifacts(self, directory, *, wheel_name="hidden-moves-mcp", source_version="0.2.1"):
+        stem = "hidden_moves_mcp-0.2.1"
 
         def metadata(name, version):
             return f"Metadata-Version: 2.4\nName: {name}\nVersion: {version}\nRequires-Python: >=3.11\nLicense-Expression: MIT\n\n".encode()
 
         with ZipFile(directory / (stem + "-py3-none-any.whl"), "w") as wheel:
-            wheel.writestr("hidden_moves_mcp-0.2.0.dist-info/METADATA", metadata(wheel_name, "0.2.0"))
+            wheel.writestr("hidden_moves_mcp-0.2.1.dist-info/METADATA", metadata(wheel_name, "0.2.1"))
         with tarfile.open(directory / (stem + ".tar.gz"), "w:gz") as source:
             content = metadata("hidden-moves-mcp", source_version)
             member = tarfile.TarInfo(stem + "/PKG-INFO")
@@ -62,7 +62,7 @@ class ReleaseTests(unittest.TestCase):
             directory = Path(temp)
             self.artifacts(directory)
             (directory / ".gitignore").write_text("*\n")
-            check_distributions(directory, "v0.2.0-mcp")
+            check_distributions(directory, "v0.2.1-mcp")
 
     def test_an_extra_or_missing_distribution_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -71,25 +71,25 @@ class ReleaseTests(unittest.TestCase):
             extra = directory / "hidden_moves-0.2.0-py3-none-any.whl"
             extra.touch()
             with self.assertRaisesRegex(ValueError, "only the selected"):
-                check_distributions(directory, "v0.2.0-mcp")
+                check_distributions(directory, "v0.2.1-mcp")
             extra.unlink()
-            (directory / "hidden_moves_mcp-0.2.0.tar.gz").unlink()
+            (directory / "hidden_moves_mcp-0.2.1.tar.gz").unlink()
             with self.assertRaisesRegex(ValueError, "only the selected"):
-                check_distributions(directory, "v0.2.0-mcp")
+                check_distributions(directory, "v0.2.1-mcp")
 
     def test_wheel_metadata_cannot_claim_another_package(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
             self.artifacts(directory, wheel_name="hidden-moves")
             with self.assertRaisesRegex(ValueError, "name"):
-                check_distributions(directory, "v0.2.0-mcp")
+                check_distributions(directory, "v0.2.1-mcp")
 
     def test_source_metadata_must_match_the_wheel_version(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
-            self.artifacts(directory, source_version="0.2.1")
+            self.artifacts(directory, source_version="0.2.0")
             with self.assertRaisesRegex(ValueError, "version"):
-                check_distributions(directory, "v0.2.0-mcp")
+                check_distributions(directory, "v0.2.1-mcp")
 
 
 if __name__ == "__main__":

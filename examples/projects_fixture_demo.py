@@ -10,7 +10,7 @@ from pathlib import Path
 from hidden_moves_github_projects import HTTPResponse, ProjectsClient
 from hidden_moves_github_projects.host import build_catalog
 from hidden_moves_openai import FunctionToolAdapter
-from mcp import Client, StdioServerParameters
+from expose_mcp import Client, connect_stdio
 
 CAPABILITY = "github.projects.items"
 ARGUMENTS = {"project_id": "PVT_demo", "page_size": 5, "field_page_size": 10}
@@ -29,15 +29,17 @@ async def demonstrate() -> dict:
 		"python": asdict(client.items(**ARGUMENTS)),
 		"catalog": catalog.serialize_result(CAPABILITY, catalog.invoke(CAPABILITY, ARGUMENTS)),
 	}
-	process = StdioServerParameters(command=sys.executable, args=[str(TEST_APPLICATION / "stdio_host.py")])
-	async with asyncio.timeout(20), Client(process, read_timeout_seconds=10) as mcp:
+	command = [sys.executable, str(TEST_APPLICATION / "stdio_host.py")]
+	async with asyncio.timeout(20), connect_stdio(command) as peer:
+		mcp = Client(peer)
+		await mcp.initialize(timeout=10)
 		listing = await mcp.list_tools()
-		if [tool.name for tool in listing.tools] != [CAPABILITY]:
+		if [tool["name"] for tool in listing["tools"]] != [CAPABILITY]:
 			raise RuntimeError("The stdio host exposed an unexpected selection.")
 		result = await mcp.call_tool(CAPABILITY, ARGUMENTS)
-		if result.is_error:
+		if result.get("isError", False):
 			raise RuntimeError("The fixture stdio call failed.")
-		results["stdio_mcp"] = result.structured_content["result"]
+		results["stdio_mcp"] = result["structuredContent"]["result"]
 	functions = FunctionToolAdapter(catalog)
 	tool, = functions.tools()
 	output = await functions.call_output("fixture-call-1", tool["name"], ARGUMENTS)

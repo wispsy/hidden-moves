@@ -63,6 +63,10 @@ def check_wheels(directory: Path) -> None:
 				for requirement in requirements
 			):
 				raise ValueError(f"Missing tested core minor range for {name}.")
+			if name == "hidden-moves-mcp":
+				mandatory = {requirement.replace(" ", "") for requirement in requirements if ";" not in requirement}
+				if mandatory != {"hidden-moves>=0.2.0,<0.3.0", "expose-mcp>=0.1.0,<0.2.0"}:
+					raise ValueError("The MCP adapter must use the tested first-party runtime graph.")
 			if name in {"hidden-moves-github-projects", "hidden-moves-workspace"} and any(";" not in requirement for requirement in requirements):
 				raise ValueError("Ordinary domain clients must have no mandatory dependencies.")
 			if name == "hidden-moves":

@@ -18,6 +18,7 @@ from hidden_moves_openai import FunctionToolAdapter
 from hidden_moves_workspace import Workspace
 from hidden_moves_workspace.host import build_catalog, main
 from hidden_moves_workspace.integration import READ_CAPABILITIES, provide_moves
+from expose_mcp import Client as LocalClient, RPCError
 from mcp import Client, MCPError, StdioServerParameters
 
 from hidden_moves import Moves, UnknownMoveError, discover_providers, load_provider
@@ -125,7 +126,7 @@ class ConsumerTests(WorkspaceFixture, unittest.IsolatedAsyncioTestCase):
     async def test_catalog_mcp_and_function_tools_equal_python_for_every_operation(self):
         catalog = build_catalog(self.workspace, READ_CAPABILITIES)
         functions = FunctionToolAdapter(catalog)
-        async with Client(MCPAdapter(catalog).server()) as mcp:
+        async with LocalClient.local(MCPAdapter(catalog).server()) as mcp:
             for name, arguments, expected in (
                 ("workspace.files", {}, self.workspace.files()),
                 ("workspace.read", {"path": "demo.txt", "line_count": 2}, self.workspace.read("demo.txt", line_count=2)),
@@ -135,8 +136,8 @@ class ConsumerTests(WorkspaceFixture, unittest.IsolatedAsyncioTestCase):
                     expected = asdict(expected)
                     self.assertEqual(catalog.serialize_result(name, catalog.invoke(name, arguments)), expected)
                     result = await mcp.call_tool(name, arguments)
-                    self.assertFalse(result.is_error)
-                    self.assertEqual(result.structured_content, {"result": expected})
+                    self.assertFalse(result.get("isError", False))
+                    self.assertEqual(result["structuredContent"], {"result": expected})
                     output = await functions.call_output("offline-call", name.replace(".", "__"), arguments)
                     self.assertEqual(json.loads(output["output"]), expected)
 

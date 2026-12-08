@@ -8,8 +8,9 @@ import unittest
 from dataclasses import dataclass
 
 from hidden_moves_mcp import MCPAdapter
-from mcp import Client, MCPError, StdioServerParameters
-from mcp.types import INVALID_PARAMS, CallToolRequestParams
+from expose_mcp import LEGACY, Client, RPCError
+from expose_mcp.rpc import INVALID_PARAMS
+from mcp import Client as ReferenceClient, StdioServerParameters
 
 from hidden_moves import MoveAnnotations, Moves
 from hidden_moves.adapters import CapabilityCatalog
@@ -33,25 +34,25 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 
 	async def test_real_discovery_listing_annotations_schemas_and_call(self):
 		adapter = self.adapter(annotations=MoveAnnotations(read_only=True, destructive=False, external=False))
-		async with Client(adapter.server()) as client:
+		async with Client.local(adapter.server()) as client:
 			self.assertEqual(client.protocol_version, "2026-07-28")
 			listing = await client.list_tools()
-			self.assertEqual([tool.name for tool in listing.tools], ["example.operation"])
-			tool = listing.tools[0]
-			self.assertEqual(tool.input_schema["required"], ["value"])
-			self.assertTrue(tool.annotations.read_only_hint)
-			self.assertFalse(tool.annotations.destructive_hint)
-			self.assertIsNone(tool.annotations.idempotent_hint)
-			result = await client.call_tool(tool.name, {"value": "Héllo World"})
-			self.assertFalse(result.is_error)
-			self.assertEqual(result.structured_content, {"result": "Héllo World"})
-			self.assertEqual(json.loads(result.content[0].text), result.structured_content)
+			self.assertEqual([tool["name"] for tool in listing["tools"]], ["example.operation"])
+			tool = listing["tools"][0]
+			self.assertEqual(tool["inputSchema"]["required"], ["value"])
+			self.assertTrue(tool["annotations"]["readOnlyHint"])
+			self.assertFalse(tool["annotations"]["destructiveHint"])
+			self.assertNotIn("idempotentHint", tool["annotations"])
+			result = await client.call_tool(tool["name"], {"value": "Héllo World"})
+			self.assertFalse(result.get("isError", False))
+			self.assertEqual(result.get("structuredContent"), {"result": "Héllo World"})
+			self.assertEqual(json.loads(result["content"][0]["text"]), result.get("structuredContent"))
 
 	async def test_legacy_client_handshake_also_works(self):
-		async with Client(self.adapter().server(), mode="legacy") as client:
+		async with Client.local(self.adapter().server(), revision=LEGACY) as client:
 			self.assertEqual(client.protocol_version, "2025-11-25")
 			result = await client.call_tool("example.operation", {"value": "Hello World"})
-			self.assertEqual(result.structured_content["result"], "Hello World")
+			self.assertEqual(result.get("structuredContent")["result"], "Hello World")
 
 	async def test_bad_inputs_and_unknown_tools_cannot_execute(self):
 		calls = []
@@ -60,11 +61,11 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 			calls.append(value)
 			return value
 
-		async with Client(self.adapter(operation).server()) as client:
+		async with Client.local(self.adapter(operation).server()) as client:
 			for arguments in ({}, {"value": True}, {"value": "1"}, {"value": 1, "extra": 2}):
 				result = await client.call_tool("example.operation", arguments)
-				self.assertTrue(result.is_error)
-			with self.assertRaises(MCPError) as caught:
+				self.assertTrue(result.get("isError", False))
+			with self.assertRaises(RPCError) as caught:
 				await client.call_tool("unselected.operation", {"value": 1})
 			self.assertEqual(caught.exception.code, INVALID_PARAMS)
 		self.assertEqual(calls, [])
@@ -75,9 +76,9 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 			await asyncio.sleep(0)
 			return record
 
-		async with Client(self.adapter(operation).server()) as client:
+		async with Client.local(self.adapter(operation).server()) as client:
 			result = await client.call_tool("example.operation", {"record": {"name": "hello"}})
-			self.assertEqual(result.structured_content, {"result": {"name": "hello", "count": 1}})
+			self.assertEqual(result.get("structuredContent"), {"result": {"name": "hello", "count": 1}})
 
 	async def test_capability_and_non_json_result_failures_are_tool_errors(self):
 		def failure() -> str:
@@ -87,11 +88,11 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 			return object()
 
 		for operation in (failure, bad_result):
-			async with Client(self.adapter(operation).server()) as client:
+			async with Client.local(self.adapter(operation).server()) as client:
 				result = await client.call_tool("example.operation", {})
-				self.assertTrue(result.is_error)
-				self.assertIsNone(result.structured_content)
-				self.assertNotIn("private-client-value", result.content[0].text)
+				self.assertTrue(result.get("isError", False))
+				self.assertIsNone(result.get("structuredContent"))
+				self.assertNotIn("private-client-value", result["content"][0]["text"])
 
 	async def test_cancellation_is_not_swallowed(self):
 		async def operation() -> None:
@@ -99,7 +100,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 
 		adapter = self.adapter(operation)
 		with self.assertRaises(asyncio.CancelledError):
-			await adapter._call_tool(None, CallToolRequestParams(name="example.operation", arguments={}))
+			await adapter.tools()[0].handler(None, {})
 
 	async def test_actual_stdio_subprocess_lists_and_calls_the_installed_provider(self):
 		process = StdioServerParameters(
@@ -107,7 +108,7 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
 			args=["-m", "hidden_moves_mcp", "--plugin", "example-text", "--move", "example.text.repeat"],
 		)
 		async with asyncio.timeout(20):
-			async with Client(process, read_timeout_seconds=10) as client:
+			async with ReferenceClient(process, read_timeout_seconds=10) as client:
 				listing = await client.list_tools()
 				self.assertEqual([tool.name for tool in listing.tools], ["example.text.repeat"])
 				result = await client.call_tool("example.text.repeat", {"value": "hello", "count": 3})

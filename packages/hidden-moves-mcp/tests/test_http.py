@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 import httpx2
+from expose_mcp import Client as LocalClient
 import uvicorn
 from hidden_moves_mcp import MCPAdapter, create_http_app
 from mcp import Client, MCPError
@@ -100,7 +101,7 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
         expected = catalog.serialize_result(
             "example.operation", catalog.invoke("example.operation", arguments)
         )
-        async with Client(MCPAdapter(catalog).server()) as client:
+        async with LocalClient.local(MCPAdapter(catalog).server()) as client:
             direct = await client.call_tool("example.operation", arguments)
         async with live_app(create_http_app(catalog, authorize=authorize)) as url:
             for mode, protocol in [("legacy", "2025-11-25"), ("auto", "2026-07-28")]:
@@ -115,7 +116,7 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(result.is_error)
                     self.assertEqual(result.structured_content, {"result": expected})
                     self.assertEqual(
-                        result.structured_content, direct.structured_content
+                        result.structured_content, direct["structuredContent"]
                     )
                     self.assertEqual(
                         json.loads(result.content[0].text), result.structured_content
@@ -128,7 +129,7 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
                     )
                     self.assertTrue(invalid.is_error)
         self.assertEqual(len(calls), 4)
-        # The server task and SDK lifespan completed, and the listener was closed.
+        # The server task and ASGI lifespan completed, and the listener was closed.
         with self.assertRaises(OSError):
             await asyncio.to_thread(
                 socket.create_connection,
@@ -167,7 +168,7 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status_code, 401)
                 self.assertNotIn("private-identity-state", response.text)
 
-    async def test_sdk_rejects_oversized_body_host_and_origin(self):
+    async def test_transport_rejects_oversized_body_host_and_origin(self):
         app = create_http_app(
             catalog_for(echo), authorize=authorize, max_request_body_size=1024
         )
@@ -254,7 +255,7 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
             return "finished"
 
         app = create_http_app(
-            catalog_for(operation), authorize=authorize, call_timeout=0.1
+            catalog_for(operation), authorize=authorize, call_timeout=0.1, max_concurrency=1
         )
         async with live_app(app) as url:
             async with http_client(url) as client:
@@ -263,6 +264,10 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(entered.is_set())
                     self.assertTrue(result.is_error)
                     self.assertIn("TimeoutError", result.content[0].text)
+                    self.assertFalse(completed.is_set())
+                    second = await client.call_tool("example.operation", {})
+                    self.assertTrue(second.is_error)
+                    self.assertIn("RuntimeError", second.content[0].text)
                     self.assertFalse(completed.is_set())
                 finally:
                     release.set()

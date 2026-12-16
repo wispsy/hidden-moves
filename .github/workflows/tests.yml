@@ -34,15 +34,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Check release routing and artifact isolation
         run: python -m unittest discover -s scripts/tests -v
-      - name: Build wheels from source distributions
+      - name: Build wheel and source distributions
         run: |
-          python -m pip install uv
-          uv build --out-dir dist
-          uv build ./examples/text-plugin --out-dir dist
-          uv build ./packages/hidden-moves-mcp --out-dir dist
-          uv build ./packages/hidden-moves-openai --out-dir dist
-          uv build ./packages/hidden-moves-github-projects --out-dir dist
-          uv build ./packages/hidden-moves-workspace --out-dir dist
+          python -m pip install --require-hashes --only-binary=:all: -r .ci/bootstrap.txt
+          ev build --backend declared --dist dist .
+          ev build --backend declared --dist dist ./examples/text-plugin
+          ev build --backend declared --dist dist ./packages/hidden-moves-mcp
+          ev build --backend declared --dist dist ./packages/hidden-moves-openai
+          ev build --backend declared --dist dist ./packages/hidden-moves-github-projects
+          ev build --backend declared --dist dist ./packages/hidden-moves-workspace
       - name: Inspect and install actual wheels
         run: |
           python scripts/check_distributions.py dist

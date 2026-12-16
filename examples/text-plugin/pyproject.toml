@@ -13,5 +13,5 @@ integration = ["hidden-moves>=0.2.0,<0.3.0"]
 example-text = "hidden_moves_example_text.integration:provide_moves"
 
 [build-system]
-requires = ["uv_build>=0.12.1,<0.13.0"]
-build-backend = "uv_build"
+requires = ["evok-build==0.2.0"]
+build-backend = "evok_build.backend"

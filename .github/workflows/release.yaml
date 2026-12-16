@@ -57,10 +57,15 @@ jobs:
         run: python scripts/check_release.py --tag "$RELEASE_TAG" --output "$GITHUB_OUTPUT"
       - name: Install build tools
         run: python -m pip install 'uv==0.12.19' twine
+      - name: Provision pinned native build tools
+        run: |
+          uv venv --python 3.14 "$RUNNER_TEMP/native-build"
+          uv --no-config pip install --python "$RUNNER_TEMP/native-build/bin/python" --require-hashes --only-binary=:all: -r .ci/bootstrap.txt
+          echo "$RUNNER_TEMP/native-build/bin" >> "$GITHUB_PATH"
       - name: Build selected wheel and source distribution
         env:
           PACKAGE_DIRECTORY: ${{ steps.release.outputs.package_directory }}
-        run: uv build "$PACKAGE_DIRECTORY" --out-dir dist
+        run: ev build --backend declared --dist dist "$PACKAGE_DIRECTORY"
       - name: Check distribution metadata
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
@@ -81,7 +86,7 @@ jobs:
             hidden-moves)
               "$test_venv/bin/python" -m unittest discover -s tests -v
               uv pip install --python "$test_venv/bin/python" 'function-sequence==0.2.0'
-              uv build ./examples/text-plugin --out-dir "${RUNNER_TEMP}/composition-provider"
+              ev build --backend declared --dist "${RUNNER_TEMP}/composition-provider" ./examples/text-plugin
               uv pip install --python "$test_venv/bin/python" "${RUNNER_TEMP}/composition-provider/"*.whl
               "$test_venv/bin/python" -m unittest discover -s composition_tests -v
               "$test_venv/bin/hidden-moves" --help
@@ -91,14 +96,14 @@ jobs:
             hidden-moves-mcp)
               "$test_venv/bin/python" -I -c "from importlib.util import find_spec; import hidden_moves_mcp; assert find_spec('mcp') is None"
               uv pip install --python "$test_venv/bin/python" 'mcp==2.3.0' 'uvicorn>=0.55.0,<0.56.0'
-              uv build ./examples/text-plugin --out-dir "${RUNNER_TEMP}/text-provider"
+              ev build --backend declared --dist "${RUNNER_TEMP}/text-provider" ./examples/text-plugin
               uv pip install --python "$test_venv/bin/python" "${RUNNER_TEMP}/text-provider/"*.whl
               "$test_venv/bin/python" -m unittest discover -s "$PACKAGE_DIRECTORY/tests" -v
               "$test_venv/bin/hidden-moves-mcp" --help
               "$test_venv/bin/python" -I -c "import hidden_moves_mcp"
               ;;
             hidden-moves-openai)
-              uv build ./examples/text-plugin --out-dir "${RUNNER_TEMP}/text-provider"
+              ev build --backend declared --dist "${RUNNER_TEMP}/text-provider" ./examples/text-plugin
               uv pip install --python "$test_venv/bin/python" "${RUNNER_TEMP}/text-provider/"*.whl
               "$test_venv/bin/python" -m unittest discover -s "$PACKAGE_DIRECTORY/tests" -v
               "$test_venv/bin/python" -I -c "import hidden_moves_openai"
@@ -149,7 +154,7 @@ jobs:
             "$source_venv/bin/python" -m unittest discover -s tests -v
             "$source_venv/bin/hidden-moves" --help
           elif [ "$PACKAGE" = hidden-moves-mcp ] || [ "$PACKAGE" = hidden-moves-openai ]; then
-            uv build ./examples/text-plugin --out-dir "${RUNNER_TEMP}/source-provider"
+            ev build --backend declared --dist "${RUNNER_TEMP}/source-provider" ./examples/text-plugin
             uv pip install --python "$source_venv/bin/python" "${RUNNER_TEMP}/source-provider/"*.whl
             if [ "$PACKAGE" = hidden-moves-mcp ]; then
               "$source_venv/bin/python" -I -c "from importlib.util import find_spec; import hidden_moves_mcp; assert find_spec('mcp') is None"

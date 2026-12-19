@@ -19,7 +19,7 @@ classifiers = [
 ]
 dependencies = [
     "hidden-moves>=0.2.0,<0.3.0",
-    "expose-mcp>=0.1.0,<0.2.0",
+    "expose-mcp>=0.1.2,<0.2.0",
 ]
 
 [project.optional-dependencies]

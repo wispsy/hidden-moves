@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves-github-projects"
-version = "0.2.0"
+version = "0.2.1"
 description = "Read and explicitly edit GitHub Projects through typed Python operations."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,4 +1,25 @@
-# Function-tool adapter
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="https://raw.githubusercontent.com/wispsy/hidden-moves/main/packages/hidden-moves-openai/docs/assets/hidden-moves-openai-avatar.png" width="75" alt="hidden-moves-openai mark" />
+    </td>
+    <td valign="middle">
+      <h1>hidden-moves-openai</h1>
+      <a href="https://github.com/wispsy/hidden-moves/actions/workflows/tests.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/hidden-moves-openai/"><img src="https://img.shields.io/pypi/v/hidden-moves-openai" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
+## Quickstart
+
+```sh
+python -m pip install hidden-moves-openai
+```
+
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add hidden-moves-openai` followed by `ev install`.
 
 This separate distribution exports a selected `CapabilityCatalog` as OpenAI
 Responses function tools and dispatches returned calls through that catalog.
@@ -6,7 +27,7 @@ It uses the standard library and the core package; an API SDK is optional in the
 application that consumes it.
 
 ```sh
-python -m pip install hidden-moves-openai==0.2.0
+python -m pip install hidden-moves-openai==0.2.1
 ```
 
 The experimental 0.2.x adapter depends on `hidden-moves>=0.2.0,<0.3.0` and Python

@@ -1,4 +1,25 @@
-# Workspace context
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="https://raw.githubusercontent.com/wispsy/hidden-moves/main/packages/hidden-moves-workspace/docs/assets/hidden-moves-workspace-avatar.png" width="75" alt="hidden-moves-workspace mark" />
+    </td>
+    <td valign="middle">
+      <h1>hidden-moves-workspace</h1>
+      <a href="https://github.com/wispsy/hidden-moves/actions/workflows/tests.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/hidden-moves-workspace/"><img src="https://img.shields.io/pypi/v/hidden-moves-workspace" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
+## Quickstart
+
+```sh
+python -m pip install hidden-moves-workspace
+```
+
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add hidden-moves-workspace` followed by `ev install`.
 
 Bounded context over an exact selection of local UTF-8 text files. The ordinary
 Python client uses only the standard library and does not import Hidden Moves.

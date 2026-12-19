@@ -1,11 +1,32 @@
-# Hidden Moves MCP adapter
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="https://raw.githubusercontent.com/wispsy/hidden-moves/main/packages/hidden-moves-mcp/docs/assets/hidden-moves-mcp-avatar.png" width="75" alt="hidden-moves-mcp mark" />
+    </td>
+    <td valign="middle">
+      <h1>hidden-moves-mcp</h1>
+      <a href="https://github.com/wispsy/hidden-moves/actions/workflows/tests.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/hidden-moves-mcp/"><img src="https://img.shields.io/pypi/v/hidden-moves-mcp" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
+## Quickstart
+
+```sh
+python -m pip install hidden-moves-mcp
+```
+
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add hidden-moves-mcp` followed by `ev install`.
 
 Expose explicitly selected Hidden Moves capabilities through
 [Expose MCP](https://github.com/wispsy/expose-mcp). The adapter uses the shared
 catalog for validation and serialization and Expose MCP for protocol and transport.
 
 ```sh
-python -m pip install hidden-moves-mcp==0.2.1
+python -m pip install hidden-moves-mcp==0.2.2
 hidden-moves-mcp --help
 ```
 

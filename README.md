@@ -1,26 +1,47 @@
-# Hidden Moves
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="https://raw.githubusercontent.com/wispsy/hidden-moves/main/docs/assets/hidden-moves-avatar.png" width="75" alt="hidden-moves mark" />
+    </td>
+    <td valign="middle">
+      <h1>hidden-moves</h1>
+      <a href="https://github.com/wispsy/hidden-moves/actions/workflows/tests.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/hidden-moves/"><img src="https://img.shields.io/pypi/v/hidden-moves" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
+## Quickstart
+
+```sh
+python -m pip install hidden-moves
+```
+
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add hidden-moves` followed by `ev install`.
 
 Describe, discover, bind, and expose typed Python capabilities. Ordinary functions
 and clients own their behavior; Hidden Moves supplies a small registry, schemas,
 per-object binding, and explicitly selected consumer interfaces.
 
-The API and provider contract are experimental. See the [plugin contract](docs/PLUGIN_API.md),
-[catalog guide](docs/CAPABILITY_CATALOG.md), and [usage guide](docs/USAGE.md).
+The API and provider contract are experimental. See the [plugin contract](https://github.com/wispsy/hidden-moves/blob/main/docs/PLUGIN_API.md),
+[catalog guide](https://github.com/wispsy/hidden-moves/blob/main/docs/CAPABILITY_CATALOG.md), and [usage guide](https://github.com/wispsy/hidden-moves/blob/main/docs/USAGE.md).
 
 For agent workflows, use the portable [Hidden Moves skill](skills/hidden-moves/SKILL.md)
 and the [local capability implementation plan](IMPLEMENTATION_PLAN.md).
-The [workspace plugin](packages/hidden-moves-workspace/README.md) supplies bounded
+The [workspace plugin](https://github.com/wispsy/hidden-moves/blob/main/packages/hidden-moves-workspace/README.md) supplies bounded
 numbered excerpts and literal search over an explicitly selected set of local files.
 
 ## Installation and CLI
 
 Python 3.11 or newer is required. The source CLI uses `expose-interface` as the
 core distribution's only runtime dependency. Registry, schema, and catalog
-modules use the standard library. See the [CLI migration notes](docs/MIGRATIONS.md#cli-interface)
+modules use the standard library. See the [CLI migration notes](https://github.com/wispsy/hidden-moves/blob/main/docs/MIGRATIONS.md#cli-interface)
 for the change from the initial release.
 
 ```sh
-python -m pip install hidden-moves==0.2.0
+python -m pip install hidden-moves==0.2.1
 hidden-moves --help
 hidden-moves plugins list
 hidden-moves moves list --json
@@ -29,7 +50,7 @@ hidden-moves moves list --json
 The 0.2.0 line adds optional Function Sequence resolution, contracted composite
 capabilities and selected-provider workflow commands. Core, MCP, function-tool,
 Projects and workspace distributions retain independent release routes. See the
-[release process](docs/PYPI_RELEASES.md) and [composition guide](docs/COMPOSITION.md).
+[release process](https://github.com/wispsy/hidden-moves/blob/main/docs/PYPI_RELEASES.md) and [composition guide](https://github.com/wispsy/hidden-moves/blob/main/docs/COMPOSITION.md).
 
 For development and the source-only example below, run `uv sync --locked`
 from a checkout.
@@ -48,7 +69,7 @@ uv run hm --plugin example-text moves call example.text.repeat \
 `moves list/show/call`. An unconfigured CLI can inspect target-bound definitions;
 an application host must bind their target before structured invocation.
 
-The [JSON transport contract](docs/JSON_TRANSPORT.md) adds bounded `--stdin`
+The [JSON transport contract](https://github.com/wispsy/hidden-moves/blob/main/docs/JSON_TRANSPORT.md) adds bounded `--stdin`
 calls, explicit `--input-key` wrapping for scalar or record outputs, and optional
 machine-readable call errors. Results stay on stdout; diagnostics use stderr.
 
@@ -75,11 +96,11 @@ The catalog validates structured arguments before execution and serializes
 supported finite JSON results. Non-recursive dataclasses and TypedDicts retain
 typed Python behavior through supported model conversion.
 
-The optional [composition integration](docs/COMPOSITION.md) resolves selected catalogs for Function Sequence without adding a composition dependency to ordinary registry use.
+The optional [composition integration](https://github.com/wispsy/hidden-moves/blob/main/docs/COMPOSITION.md) resolves selected catalogs for Function Sequence without adding a composition dependency to ordinary registry use.
 
 ## Per-object binding
 
-Reusable [MoveSet groups](docs/MOVE_SETS.md) collect namespaced definitions and
+Reusable [MoveSet groups](https://github.com/wispsy/hidden-moves/blob/main/docs/MOVE_SETS.md) collect namespaced definitions and
 install them atomically into a registry. Groups preserve binding/schema metadata
 and remain separate from workflow execution.
 
@@ -112,19 +133,19 @@ does not invoke capabilities or include target/context values.
 - Metadata is copied deeply and kept immutable; behavioral annotations are hints.
 - Discovery reads installed entry-point metadata; provider activation is explicit.
 
-The optional [MCP adapter](packages/hidden-moves-mcp/README.md) serves a selected
-catalog through a local stdio host. The separate [function-tool adapter](packages/hidden-moves-openai/README.md)
+The optional [MCP adapter](https://github.com/wispsy/hidden-moves/blob/main/packages/hidden-moves-mcp/README.md) serves a selected
+catalog through a local stdio host. The separate [function-tool adapter](https://github.com/wispsy/hidden-moves/blob/main/packages/hidden-moves-openai/README.md)
 exports Responses function tools and supports offline dispatch. Both use the same
 structured contract. Applications own authorization, transport, concurrency, and
 resource cleanup.
 
-The [GitHub Projects consumer](docs/GITHUB_PROJECTS.md) provides a standalone typed
+The [GitHub Projects consumer](https://github.com/wispsy/hidden-moves/blob/main/docs/GITHUB_PROJECTS.md) provides a standalone typed
 read-only client and optional configured provider/host. Its fixture proof returns
 equivalent data through Python, catalog, actual stdio MCP, and function tools; a
 separate bounded live read verifies existing GitHub authorization.
 
-The [installed text provider](examples/text-plugin/README.md) demonstrates ordinary
-imports, explicit activation, and target binding. The [interoperability example](examples/interop_demo.py)
+The [installed text provider](https://github.com/wispsy/hidden-moves/blob/main/examples/text-plugin/README.md) demonstrates ordinary
+imports, explicit activation, and target binding. The [interoperability example](https://github.com/wispsy/hidden-moves/blob/main/examples/interop_demo.py)
 proves equivalent behavior through Python, CLI, MCP, and function tools.
 
 ## Verification
@@ -136,7 +157,7 @@ uvx ruff check src tests
 
 CI builds, inspects, and installs wheels and the example provider, checks both
 executables and module execution, and runs the complete behavior suites on Linux,
-macOS, and Windows with Python 3.11/3.13. See the [compatibility policy](docs/COMPATIBILITY.md).
+macOS, and Windows with Python 3.11/3.13. See the [compatibility policy](https://github.com/wispsy/hidden-moves/blob/main/docs/COMPATIBILITY.md).
 MCP tests include an actual stdio handshake/list/call. Network clients use synthetic
 fixtures and function-tool checks make no model API call.
 
@@ -146,4 +167,4 @@ The framework no longer ships prototype `kit`, `notes`, `logs`, `palette`, `pres
 or `connectors` namespaces, automatic built-in assembly, `CommandSet`, or specialized
 text/JSON/shell commands. Applications register their ordinary typed functions or
 load explicit providers instead. Historical implementations remain recoverable
-from Git. See [migration notes](docs/MIGRATIONS.md).
+from Git. See [migration notes](https://github.com/wispsy/hidden-moves/blob/main/docs/MIGRATIONS.md).

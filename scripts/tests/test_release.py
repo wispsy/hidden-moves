@@ -3,26 +3,29 @@
 import io
 import sys
 import tarfile
+import tomllib
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from check_release import PACKAGES, check_distributions, select_release
+from check_release import PACKAGES, ROOT, check_distributions, select_release
 
 
 class ReleaseTests(unittest.TestCase):
     def test_core_tag_keeps_its_existing_environment(self):
-        self.assertEqual(select_release("v0.2.1"), {
+        version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+        self.assertEqual(select_release("v" + version), {
             "package": "hidden-moves", "package_directory": ".",
-            "version": "0.2.1", "environment": "pypi",
+            "version": version, "environment": "pypi",
         })
 
     def test_each_package_has_an_exact_version_and_environment(self):
         for name, (directory, suffix, environment) in PACKAGES.items():
             with self.subTest(name=name):
-                version = "0.2.2" if name == "hidden-moves-mcp" else "0.2.1"
+                config = ROOT / directory / "pyproject.toml"
+                version = tomllib.loads(config.read_text(encoding="utf-8"))["project"]["version"]
                 release = select_release("v" + version + suffix)
                 self.assertEqual(release["package"], name)
                 self.assertEqual(release["package_directory"], directory)

@@ -56,7 +56,9 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: python scripts/check_release.py --tag "$RELEASE_TAG" --output "$GITHUB_OUTPUT"
       - name: Install build tools
-        run: python -m pip install 'uv==0.12.19' twine
+        run: |
+          python -m pip install 'uv==0.12.19' twine
+          echo "RELEASE_CHECK_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
       - name: Provision pinned native build tools
         run: |
           uv venv --python 3.14 "$RUNNER_TEMP/native-build"
@@ -71,7 +73,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           python scripts/check_release.py --tag "$RELEASE_TAG" --check dist --receipt-file release-artifacts.json
-          python -m twine check --strict dist/*
+          "$RELEASE_CHECK_PYTHON" -m twine check --strict dist/*
       - name: Verify installed wheel and public interfaces
         shell: bash
         env:

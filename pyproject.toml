@@ -1,6 +1,6 @@
 [project]
 name = "hidden-moves"
-version = "0.2.1"
+version = "0.2.2"
 description = "Describe, discover, bind, and expose typed Python capabilities."
 readme = "README.md"
 requires-python = ">=3.11"

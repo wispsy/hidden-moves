@@ -1,4 +1,25 @@
-# GitHub Projects client
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="https://raw.githubusercontent.com/wispsy/hidden-moves/main/packages/hidden-moves-github-projects/docs/assets/hidden-moves-github-projects-avatar.png" width="75" alt="hidden-moves-github-projects mark" />
+    </td>
+    <td valign="middle">
+      <h1>hidden-moves-github-projects</h1>
+      <a href="https://github.com/wispsy/hidden-moves/actions/workflows/tests.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/hidden-moves-github-projects/"><img src="https://img.shields.io/pypi/v/hidden-moves-github-projects" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
+## Quickstart
+
+```sh
+python -m pip install hidden-moves-github-projects
+```
+
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add hidden-moves-github-projects` followed by `ev install`.
 
 An experimental GraphQL client with concrete typed records and explicitly
 selected write operations. The ordinary Python library uses only the standard
@@ -10,7 +31,7 @@ The PyPI distribution is `hidden-moves-github-projects` and the Python import is
 `backpack-store>=0.2,<0.3`.
 
 ```sh
-python -m pip install hidden-moves-github-projects==0.2.0
+python -m pip install hidden-moves-github-projects==0.2.1
 ```
 
 Its release route uses `v0.2.0-github-projects`, `release.yaml`, and environment
@@ -151,7 +172,7 @@ The `backpack` extra enables an explicit Projects-to-Backpack bridge. Store date
 normalized Project/item DTOs with a local UUID and source provenance, then reopen
 them without GitHub access. Fetch and persistence can be invoked separately; no
 snapshot read updates a board or claims to be live. See the
-[snapshot guide](../../docs/PROJECT_SNAPSHOTS.md) and run
+[snapshot guide](https://github.com/wispsy/hidden-moves/blob/main/docs/PROJECT_SNAPSHOTS.md) and run
 `python examples/projects_snapshot_demo.py` from the repository for the offline
 proof. Backpack remains an independent package with no mandatory runtime
 dependencies.
@@ -160,6 +181,6 @@ dependencies.
 The separate `ProjectsWriter` and `github-projects-write` provider support adding
 an existing Issue/PR and setting a dynamically resolved single-select choice.
 The host authorizes explicit Project IDs and selects writes separately from the
-default read profile. See the [write guide](../../docs/PROJECT_WRITES.md) for
+default read profile. See the [write guide](https://github.com/wispsy/hidden-moves/blob/main/docs/PROJECT_WRITES.md) for
 expected-value checks, verified/unverified receipts and the remaining disposable
 fixture gate. There are no bulk, deletion or archive tools.
